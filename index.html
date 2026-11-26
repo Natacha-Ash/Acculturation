@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kit interactif de sensibilisation aux usages Microsoft 365 et aux messages frauduleux.">
+  <title>Kit de sensibilisation numérique</title>
+  <style>
+    :root {
+      --navy: #1B365D;
+      --navy-dark: #102642;
+      --orange: #E67E22;
+      --orange-dark: #9A4B00;
+      --bg: #F4F6F8;
+      --surface: #FFFFFF;
+      --text: #17212B;
+      --muted: #4B5968;
+      --border: #CBD3DC;
+      --success: #176B3A;
+      --success-bg: #EAF6EE;
+      --danger: #A32121;
+      --danger-bg: #FFF0F0;
+      --focus: #005FCC;
+      --radius: 14px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+    a { color: #174F91; }
+    a:hover { text-decoration-thickness: 2px; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; }
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .site-header {
+      color: #fff;
+      background: var(--navy);
+      padding: 34px 20px 24px;
+    }
+    .header-inner, main, .nav-inner, .footer-inner {
+      width: min(1120px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #FFD7B0;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 800px;
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.3rem);
+      line-height: 1.12;
+    }
+    .subtitle {
+      max-width: 760px;
+      margin: 16px 0 0;
+      color: #E8EEF6;
+      font-size: 1.1rem;
+    }
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 3px 12px rgb(16 38 66 / 8%);
+    }
+    .nav-inner {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      overflow-x: auto;
+      padding-block: 10px;
+      scrollbar-width: thin;
+    }
+    .nav-inner a {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: var(--navy-dark);
+      font-size: .93rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .nav-inner a:hover, .nav-inner a:focus-visible {
+      color: #fff;
+      background: var(--navy);
+    }
+
+    main { padding-block: 30px 64px; }
+    section { margin-top: 34px; }
+    .section-heading { margin-bottom: 18px; }
+    .section-kicker {
+      margin: 0 0 5px;
+      color: var(--orange-dark);
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      line-height: 1.2;
+    }
+    .section-intro {
+      max-width: 780px;
+      margin: 9px 0 0;
+      color: var(--muted);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .topic-card {
+      display: flex;
+      min-height: 190px;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    }
+    .topic-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--navy);
+      box-shadow: 0 8px 22px rgb(16 38 66 / 10%);
+    }
+    .card-number {
+      display: inline-grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      margin-bottom: 13px;
+      border-radius: 50%;
+      background: #E9EEF5;
+      color: var(--navy);
+      font-weight: 800;
+    }
+    .topic-card strong { color: var(--navy); font-size: 1.13rem; }
+    .topic-card span:last-child { margin-top: 7px; color: var(--muted); }
+    .card-action {
+      margin-top: auto;
+      padding-top: 16px;
+      color: #174F91;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .callout {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-left: 5px solid var(--orange);
+      border-radius: 8px;
+      background: #FFF8F0;
+    }
+    .callout strong { color: var(--navy-dark); }
+
+    .email-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .email-card, .analysis-card, .quiz-panel, .faq-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .email-card { overflow: hidden; }
+    .email-toolbar {
+      padding: 12px 18px;
+      background: #E9EEF5;
+      color: var(--navy);
+      font-weight: 800;
+    }
+    .email-content { padding: 20px; }
+    .email-meta {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 5px 10px;
+      margin-bottom: 18px;
+      font-size: .95rem;
+    }
+    .email-meta dt { color: var(--muted); font-weight: 700; }
+    .email-meta dd { margin: 0; overflow-wrap: anywhere; }
+    .email-body p { margin: 0 0 14px; }
+    .fake-link {
+      display: inline-block;
+      padding: 9px 13px;
+      border-radius: 7px;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .annotation {
+      display: inline;
+      padding: 2px 4px;
+      border-radius: 4px;
+      background: #FFE3C7;
+      color: #6F3500;
+      font-weight: 700;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .analysis-card { padding: 20px; }
+    .analysis-card h3 { margin: 0 0 12px; color: var(--navy); }
+    .clue-list { margin: 0; padding-left: 20px; }
+    .clue-list li { margin: 0 0 12px; }
+    .clue-list strong { color: var(--danger); }
+    .safe-rule {
+      margin-top: 16px;
+      padding: 13px;
+      border-radius: 8px;
+      background: var(--success-bg);
+      color: #124D2D;
+    }
+
+    .quiz-panel { padding: clamp(18px, 4vw, 28px); }
+    .quiz-topline {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .progress-track {
+      height: 9px;
+      margin-bottom: 22px;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #E4E8ED;
+    }
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      background: var(--orange);
+      transition: width .2s ease;
+    }
+    .question-title { margin: 0 0 16px; color: var(--navy-dark); font-size: 1.2rem; }
+    .answers { display: grid; gap: 10px; }
+    .answer-option {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      width: 100%;
+      padding: 13px 15px;
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+    .answer-option:hover:not(:disabled) { border-color: var(--navy); background: #F5F8FC; }
+    .answer-option:disabled { cursor: default; opacity: 1; }
+    .answer-option.correct { border-color: var(--success); background: var(--success-bg); }
+    .answer-option.incorrect { border-color: var(--danger); background: var(--danger-bg); }
+    .answer-letter {
+      display: inline-grid;
+      flex: 0 0 27px;
+      height: 27px;
+      place-items: center;
+      border-radius: 50%;
+      background: #E9EEF5;
+      color: var(--navy);
+      font-weight: 800;
+    }
+    .feedback {
+      min-height: 52px;
+      margin-top: 15px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #F0F3F6;
+    }
+    .feedback.good { background: var(--success-bg); color: #124D2D; }
+    .feedback.bad { background: var(--danger-bg); color: #761818; }
+    .quiz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .primary-button, .secondary-button {
+      min-height: 44px;
+      padding: 10px 17px;
+      border: 2px solid var(--navy);
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .primary-button { background: var(--navy); color: #fff; }
+    .primary-button:hover { background: var(--navy-dark); }
+    .secondary-button { background: #fff; color: var(--navy); }
+    .secondary-button:hover { background: #E9EEF5; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    .result-box {
+      padding: 20px;
+      border-radius: 10px;
+      background: #E9EEF5;
+      text-align: center;
+    }
+    .result-score { margin: 5px 0; color: var(--navy); font-size: 2.2rem; font-weight: 800; }
+
+    .faq-list { display: grid; gap: 10px; }
+    .faq-item { overflow: hidden; }
+    .faq-question {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      padding: 17px 19px;
+      border: 0;
+      background: #fff;
+      color: var(--navy);
+      text-align: left;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .faq-question:hover { background: #F5F8FC; }
+    .faq-symbol { flex: 0 0 auto; font-size: 1.3rem; }
+    .faq-answer { padding: 0 19px 18px; color: var(--muted); }
+    .faq-answer[hidden] { display: none; }
+    .faq-answer p { margin: 0; }
+
+    .site-footer {
+      padding: 24px 20px;
+      background: var(--navy-dark);
+      color: #E8EEF6;
+    }
+    .site-footer p { margin: 0; }
+
+    /* Fenêtre modale : affichage et fermeture accessibles au clavier */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgb(8 20 35 / 72%);
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal {
+      width: min(620px, 100%);
+      max-height: min(82vh, 720px);
+      overflow-y: auto;
+      padding: 25px;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 18px 60px rgb(0 0 0 / 30%);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .modal h2 { font-size: 1.55rem; }
+    .modal-close {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--navy);
+      font-size: 1.35rem;
+      cursor: pointer;
+    }
+    .modal-body { margin-top: 15px; }
+    .modal-body ul { padding-left: 22px; }
+    .modal-body li { margin-bottom: 8px; }
+
+    @media (max-width: 760px) {
+      .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .email-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .header-inner, main, .nav-inner, .footer-inner { width: min(100% - 28px, 1120px); }
+      .site-header { padding: 27px 14px 22px; }
+      .card-grid { grid-template-columns: 1fr; }
+      .topic-card { min-height: 0; }
+      .email-content { padding: 15px; }
+      .email-meta { grid-template-columns: 1fr; gap: 2px; }
+      .email-meta dd { margin-bottom: 7px; }
+      .quiz-controls button { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <p class="eyebrow">Les bons réflexes au quotidien</p>
+      <h1>Le numérique, simplement et en sécurité</h1>
+      <p class="subtitle">Quelques repères pour mieux utiliser Microsoft 365, reconnaître les messages suspects et protéger les informations de votre organisation.</p>
+    </div>
+  </header>
+
+  <nav class="top-nav" aria-label="Navigation principale">
+    <div class="nav-inner">
+      <a href="#bases">Les bases M365</a>
+      <a href="#phishing">Message suspect</a>
+      <a href="#quiz">Mini-quiz</a>
+      <a href="#faq">Questions fréquentes</a>
+    </div>
+  </nav>
+
+  <main>
+    <section id="bases" aria-labelledby="bases-title">
+      <div class="section-heading">
+        <p class="section-kicker">01 · Comprendre</p>
+        <h2 id="bases-title">Les bases de Microsoft 365</h2>
+        <p class="section-intro">Chaque outil a son rôle. Cliquez sur une carte pour découvrir à quoi il sert et dans quelle situation l'utiliser.</p>
+      </div>
+
+      <div class="card-grid">
+        <button class="topic-card" type="button" data-topic="teams">
+          <span class="card-number">1</span>
+          <strong>Teams : le point d’entrée</strong>
+          <span>Retrouver les échanges, les réunions et les espaces de travail de son équipe.</span>
+          <span class="card-action">Découvrir le rôle de Teams</span>
+        </button>
+        <button class="topic-card" type="button" data-topic="onedrive">
+          <span class="card-number">2</span>
+          <strong>OneDrive : mes documents</strong>
+          <span>Conserver et retrouver ses documents professionnels personnels.</span>
+          <span class="card-action">Découvrir le rôle de OneDrive</span>
+        </button>
+        <button class="topic-card" type="button" data-topic="sharepoint">
+          <span class="card-number">3</span>
+          <strong>SharePoint : les documents d’équipe</strong>
+          <span>Ranger les documents partagés dans un espace collectif.</span>
+          <span class="card-action">Découvrir le rôle de SharePoint</span>
+        </button>
+        <button class="topic-card" type="button" data-topic="outlook">
+          <span class="card-number">4</span>
+          <strong>Outlook : les messages et le calendrier</strong>
+          <span>Gérer ses courriels, ses rendez-vous et les invitations.</span>
+          <span class="card-action">Découvrir le rôle d’Outlook</span>
+        </button>
+        <button class="topic-card" type="button" data-topic="planner">
+          <span class="card-number">5</span>
+          <strong>Planner : suivre les tâches</strong>
+          <span>Organiser le travail, attribuer des tâches et suivre leur avancement.</span>
+          <span class="card-action">Découvrir le rôle de Planner</span>
+        </button>
+        <button class="topic-card" type="button" data-topic="sharing">
+          <span class="card-number">6</span>
+          <strong>Partager un document</strong>
+          <span>Donner accès aux bonnes personnes sans multiplier les copies.</span>
+          <span class="card-action">Découvrir les bons réflexes</span>
+        </button>
+      </div>
+
+      <div class="callout">
+        <strong>Le repère à retenir :</strong> Teams est la vitrine de l’équipe, SharePoint est l’armoire où sont rangés les documents collectifs, et OneDrive est l’espace de travail personnel professionnel.
+      </div>
+    </section>
+
+    <section id="phishing" aria-labelledby="phishing-title">
+      <div class="section-heading">
+        <p class="section-kicker">02 · Repérer</p>
+        <h2 id="phishing-title">Reconnaître un message frauduleux</h2>
+        <p class="section-intro">Un message frauduleux cherche souvent à vous faire agir vite : cliquer, ouvrir une pièce jointe ou communiquer un mot de passe.</p>
+      </div>
+
+      <div class="email-layout">
+        <article class="email-card" aria-label="Exemple pédagogique de faux courriel">
+          <div class="email-toolbar">Exemple de courriel reçu</div>
+          <div class="email-content">
+            <dl class="email-meta">
+              <dt>De</dt><dd>Support informatique <span class="annotation">support-securite@micr0soft-verification.example</span></dd>
+              <dt>Objet</dt><dd><span class="annotation">URGENT : votre compte sera supprimé aujourd'hui</span></dd>
+              <dt>Date</dt><dd>Aujourd'hui, 08:14</dd>
+            </dl>
+            <div class="email-body">
+              <p>Bonjour,</p>
+              <p>Nous avons détecté une activité inhabituelle sur votre compte. Pour éviter sa désactivation, vous devez confirmer vos informations immédiatement.</p>
+              <p><span class="annotation">Vous avez moins de 30 minutes pour agir.</span></p>
+              <p><a class="fake-link" href="#phishing" aria-label="Lien fictif, ne pas cliquer">Confirmer mon compte</a></p>
+              <p>Sans réponse de votre part, votre accès sera bloqué.</p>
+              <p>Service de sécurité</p>
+            </div>
+          </div>
+        </article>
+
+        <aside class="analysis-card" aria-labelledby="clues-title">
+          <h3 id="clues-title">Les signaux d’alerte</h3>
+          <ol class="clue-list">
+            <li><strong>Adresse étrange :</strong> le nom affiché ne garantit pas l'identité de l'expéditeur. Ici, le domaine contient une faute subtile.</li>
+            <li><strong>Urgence artificielle :</strong> la menace d'une suppression immédiate pousse à agir sans réfléchir.</li>
+            <li><strong>Demande inhabituelle :</strong> un service informatique ne doit pas vous demander votre mot de passe par un lien reçu par courriel.</li>
+            <li><strong>Menace :</strong> le blocage du compte sert à vous faire peur et à vous faire cliquer.</li>
+          </ol>
+          <div class="safe-rule">
+            <strong>Le bon réflexe :</strong> ne cliquez pas. Ouvrez vous-même le site ou l'application habituelle, puis signalez le message selon la procédure de votre organisation.
+          </div>
+        </aside>
+      </div>
+      <div class="callout">
+        <strong>En cas de doute :</strong> ne répondez pas au message et ne transmettez aucune information. Contactez votre référent informatique par un moyen déjà connu (annuaire interne, téléphone ou canal habituel).
+      </div>
+    </section>
+
+    <section id="quiz" aria-labelledby="quiz-title">
+      <div class="section-heading">
+        <p class="section-kicker">03 · S’entraîner</p>
+        <h2 id="quiz-title">Mini-quiz : avez-vous les bons réflexes ?</h2>
+        <p class="section-intro">5 questions courtes. Choisissez une réponse pour obtenir immédiatement une explication. Votre résultat s'affichera à la fin.</p>
+      </div>
+      <div class="quiz-panel" id="quiz-panel" aria-live="polite">
+        <div class="quiz-topline">
+          <span id="question-count">Question 1 sur 5</span>
+          <span id="current-score">Bonnes réponses : 0</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Progression du quiz" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progress-track">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div id="question-area">
+          <h3 class="question-title" id="question-text"></h3>
+          <div class="answers" id="answer-list"></div>
+          <div class="feedback" id="feedback" role="status" aria-live="polite">Sélectionnez une réponse pour voir l'explication.</div>
+          <div class="quiz-controls">
+            <button class="primary-button" id="next-question" type="button" disabled>Question suivante</button>
+          </div>
+        </div>
+        <div id="quiz-result" hidden></div>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="section-heading">
+        <p class="section-kicker">04 · Retenir</p>
+        <h2 id="faq-title">Questions fréquentes</h2>
+        <p class="section-intro">Cliquez sur une question pour afficher la réponse.</p>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-a1">
+            <span>Où se trouve un document ajouté dans un canal Teams ?</span><span class="faq-symbol" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-answer" id="faq-a1" hidden><p>Il est stocké dans l'espace SharePoint associé à l'équipe. Teams permet de le retrouver et de travailler dessus, mais le document reste rangé dans l'espace collectif.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-a2">
+            <span>Si je partage un document OneDrive, devient-il un document SharePoint ?</span><span class="faq-symbol" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-answer" id="faq-a2" hidden><p>Non. Le partage donne un accès à d'autres personnes, mais ne change pas l'endroit où le document est stocké. Un document partagé depuis OneDrive reste dans OneDrive.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-a3">
+            <span>Que faire si j'ai cliqué sur un lien suspect ?</span><span class="faq-symbol" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-answer" id="faq-a3" hidden><p>Prévenez immédiatement le support informatique ou votre référent, même si rien ne semble s'être passé. Si vous avez saisi un mot de passe, dites-le clairement afin que les mesures de protection adaptées soient prises. N'attendez pas.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-a4">
+            <span>Puis-je envoyer mon mot de passe à un collègue pour dépanner ?</span><span class="faq-symbol" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-answer" id="faq-a4" hidden><p>Non. Un mot de passe est personnel et ne doit pas être transmis, même à un collègue ou à une personne qui dit appartenir au support. Utilisez les procédures de délégation ou de partage prévues par votre organisation.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-a5">
+            <span>Comment savoir si je peux partager un fichier avec une personne externe ?</span><span class="faq-symbol" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-answer" id="faq-a5" hidden><p>Vérifiez d'abord que le partage externe est autorisé par votre organisation et que le destinataire est bien identifié. En cas de doute, demandez conseil à votre responsable ou au référent informatique avant l'envoi.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>À retenir :</strong> prenez quelques secondes pour vérifier avant de cliquer, partager ou transmettre une information. En cas de doute, demandez conseil.</p>
+    </div>
+  </footer>
+
+  <!-- Fenêtre modale commune aux cartes -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
+      <div class="modal-header">
+        <h2 id="modal-title"></h2>
+        <button class="modal-close" type="button" id="modal-close" aria-label="Fermer la fenêtre">×</button>
+      </div>
+      <div class="modal-body" id="modal-description"></div>
+    </section>
+  </div>
+
+  <script>
+    "use strict";
+
+    // Contenu des cartes : les textes restent centralisés pour faciliter les mises à jour.
+    const topics = {
+      teams: {
+        title: "Teams : le point d’entrée de l’équipe",
+        body: `<p>Teams rassemble au même endroit les conversations, les réunions et les espaces de travail de votre équipe. C'est la vitrine qui permet d'accéder aux outils et aux documents.</p>
+          <ul><li>Utilisez les conversations pour échanger avec les bonnes personnes.</li><li>Retrouvez les fichiers d'un canal dans l'espace documentaire de l'équipe.</li><li>Vérifiez le nom de l'équipe et du canal avant de publier un message ou un fichier.</li></ul>
+          <p><strong>À retenir :</strong> Teams facilite l'accès au travail collectif ; il ne remplace pas le rangement des documents.</p>`
+      },
+      onedrive: {
+        title: "OneDrive : mon espace professionnel",
+        body: `<p>OneDrive sert à conserver vos documents de travail personnels, vos brouillons et les fichiers sur lesquels vous travaillez individuellement.</p>
+          <ul><li>Vous pouvez retrouver vos fichiers depuis différents appareils autorisés.</li><li>Vous pouvez partager un document sans en envoyer plusieurs copies.</li><li>Un document partagé depuis OneDrive reste stocké dans votre OneDrive.</li></ul>
+          <p><strong>À retenir :</strong> OneDrive pour mes documents de travail personnels.</p>`
+      },
+      sharepoint: {
+        title: "SharePoint : l’espace documentaire collectif",
+        body: `<p>SharePoint est l'espace où une équipe ou un service peut ranger ses documents communs. Il aide à conserver une version de référence accessible aux personnes autorisées.</p>
+          <ul><li>Rangez les documents utiles à plusieurs dans l'espace prévu pour l'équipe.</li><li>Évitez de multiplier les copies envoyées en pièces jointes.</li><li>Les accès dépendent des autorisations définies par l'organisation.</li></ul>
+          <p><strong>À retenir :</strong> SharePoint pour les documents de l'équipe ou du service.</p>`
+      },
+      outlook: {
+        title: "Outlook : les messages et le calendrier",
+        body: `<p>Outlook permet de gérer les courriels, les rendez-vous et les invitations aux réunions.</p>
+          <ul><li>Vérifiez les destinataires avant d'envoyer un message, surtout en présence de données confidentielles.</li><li>Contrôlez les pièces jointes et les liens avant de les ouvrir.</li><li>Utilisez le calendrier pour organiser les rendez-vous et consulter les disponibilités partagées.</li></ul>
+          <p><strong>À retenir :</strong> avant d'envoyer, vérifiez le destinataire, le contenu et les pièces jointes.</p>`
+      },
+      planner: {
+        title: "Planner : organiser les tâches",
+        body: `<p>Planner aide une équipe à visualiser le travail à réaliser et à suivre son avancement.</p>
+          <ul><li>Une tâche peut avoir un responsable, une échéance et une description.</li><li>Les colonnes permettent de voir ce qui est à faire, en cours ou terminé.</li><li>Ajoutez uniquement les informations utiles au suivi du travail.</li></ul>
+          <p><strong>À retenir :</strong> Planner sert à suivre des actions, pas à remplacer tous les échanges ou tous les documents.</p>`
+      },
+      sharing: {
+        title: "Partager un document sans perdre le contrôle",
+        body: `<p>Partager un document consiste à autoriser certaines personnes à le consulter ou à le modifier. Cela ne signifie pas qu'il faut le rendre accessible à tout le monde.</p>
+          <ul><li>Vérifiez le nom des personnes avant de leur donner accès.</li><li>Choisissez le niveau d'accès adapté : lecture ou modification.</li><li>Évitez les liens ouverts à toute personne disposant du lien, sauf autorisation explicite.</li><li>Pour les informations sensibles, appliquez les règles de votre organisation et demandez conseil si nécessaire.</li></ul>
+          <p><strong>À retenir :</strong> le bon document, au bon endroit, accessible uniquement aux bonnes personnes.</p>`
+      }
+    };
+
+    const backdrop = document.getElementById("modal-backdrop");
+    const modalTitle = document.getElementById("modal-title");
+    const modalBody = document.getElementById("modal-description");
+    const closeModalButton = document.getElementById("modal-close");
+    let lastFocusedElement = null;
+
+    function openModal(topicKey) {
+      const topic = topics[topicKey];
+      if (!topic) return;
+      lastFocusedElement = document.activeElement;
+      modalTitle.textContent = topic.title;
+      modalBody.innerHTML = topic.body;
+      backdrop.hidden = false;
+      closeModalButton.focus();
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      backdrop.hidden = true;
+      document.body.style.overflow = "";
+      if (lastFocusedElement) lastFocusedElement.focus();
+    }
+
+    document.querySelectorAll("[data-topic]").forEach((card) => {
+      card.addEventListener("click", () => openModal(card.dataset.topic));
+    });
+    closeModalButton.addEventListener("click", closeModal);
+    backdrop.addEventListener("click", (event) => {
+      if (event.target === backdrop) closeModal();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !backdrop.hidden) closeModal();
+    });
+
+    // Quiz : une réponse par question, correction immédiate, puis résultat final.
+    const questions = [
+      {
+        question: "Dans quel espace retrouve-t-on normalement les documents déposés dans un canal Teams ?",
+        answers: ["Dans l'espace SharePoint de l'équipe", "Dans la boîte mail de chaque membre", "Uniquement sur l'ordinateur de la personne qui a publié le fichier"],
+        correct: 0,
+        explanation: "Les fichiers d'un canal Teams sont rangés dans l'espace SharePoint associé à l'équipe. Teams sert à y accéder et à travailler ensemble."
+      },
+      {
+        question: "Vous recevez un courriel qui menace de supprimer votre compte dans 20 minutes. Que faites-vous ?",
+        answers: ["Je clique immédiatement pour éviter le blocage", "Je ne clique pas et je vérifie par un canal habituel", "Je réponds en demandant si le message est vrai"],
+        correct: 1,
+        explanation: "L'urgence et la menace sont des signaux d'alerte. Vérifiez auprès du support par un moyen déjà connu, sans utiliser les coordonnées du message suspect."
+      },
+      {
+        question: "Vous partagez un document depuis votre OneDrive. Où reste-t-il stocké ?",
+        answers: ["Dans OneDrive", "Il est automatiquement déplacé dans SharePoint", "Dans la boîte de réception des destinataires"],
+        correct: 0,
+        explanation: "Le partage donne un accès au document, mais ne change pas son emplacement de stockage. Le fichier reste dans OneDrive."
+      },
+      {
+        question: "Une personne qui dit travailler au support vous demande votre mot de passe. Quelle est la bonne réaction ?",
+        answers: ["Je le transmets si la demande semble professionnelle", "Je le donne uniquement par téléphone", "Je ne le communique jamais et je vérifie la demande"],
+        correct: 2,
+        explanation: "Votre mot de passe est personnel. Le support ne doit pas vous le demander. Contactez le service par son canal officiel si la demande vous paraît suspecte."
+      },
+      {
+        question: "Avant de partager un document contenant des informations internes, que faut-il vérifier ?",
+        answers: ["Uniquement que le lien fonctionne", "Les destinataires, leurs droits et les règles de l'organisation", "Que le fichier porte un nom facile à retrouver"],
+        correct: 1,
+        explanation: "Vérifiez qui pourra accéder au document et ce que ces personnes pourront faire. Les règles de votre organisation s'appliquent, notamment pour les informations sensibles."
+      }
+    ];
+
+    let questionIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    const questionCount = document.getElementById("question-count");
+    const currentScore = document.getElementById("current-score");
+    const progressTrack = document.getElementById("progress-track");
+    const progressBar = document.getElementById("progress-bar");
+    const questionText = document.getElementById("question-text");
+    const answerList = document.getElementById("answer-list");
+    const feedback = document.getElementById("feedback");
+    const nextButton = document.getElementById("next-question");
+    const questionArea = document.getElementById("question-area");
+    const resultArea = document.getElementById("quiz-result");
+
+    function renderQuestion() {
+      const item = questions[questionIndex];
+      answered = false;
+      questionCount.textContent = `Question ${questionIndex + 1} sur ${questions.length}`;
+      currentScore.textContent = `Bonnes réponses : ${score}`;
+      progressBar.style.width = `${(questionIndex / questions.length) * 100}%`;
+      progressTrack.setAttribute("aria-valuenow", String(questionIndex));
+      questionText.textContent = item.question;
+      answerList.innerHTML = "";
+      feedback.className = "feedback";
+      feedback.textContent = "Sélectionnez une réponse pour voir l'explication.";
+      nextButton.disabled = true;
+      nextButton.textContent = questionIndex === questions.length - 1 ? "Voir mon résultat" : "Question suivante";
+
+      item.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer-option";
+        button.innerHTML = `<span class="answer-letter">${String.fromCharCode(65 + index)}</span><span></span>`;
+        button.querySelector("span:last-child").textContent = answer;
+        button.addEventListener("click", () => chooseAnswer(index));
+        answerList.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+      const item = questions[questionIndex];
+      const buttons = [...answerList.querySelectorAll("button")];
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === item.correct) button.classList.add("correct");
+        if (index === selectedIndex && index !== item.correct) button.classList.add("incorrect");
+      });
+
+      if (selectedIndex === item.correct) {
+        score += 1;
+        feedback.className = "feedback good";
+        feedback.textContent = `Bonne réponse. ${item.explanation}`;
+      } else {
+        feedback.className = "feedback bad";
+        feedback.textContent = `Ce n'est pas la bonne réponse. ${item.explanation}`;
+      }
+      currentScore.textContent = `Bonnes réponses : ${score}`;
+      nextButton.disabled = false;
+    }
+
+    function showResult() {
+      questionArea.hidden = true;
+      resultArea.hidden = false;
+      progressBar.style.width = "100%";
+      progressTrack.setAttribute("aria-valuenow", String(questions.length));
+      let message = "Reprenez les explications et réessayez : les bons réflexes s'acquièrent avec la pratique.";
+      if (score === questions.length) {
+        message = "Excellent résultat : les principaux réflexes sont acquis.";
+      } else if (score >= 3) {
+        message = "Bon travail. Relisez les explications des questions manquées pour consolider vos réflexes.";
+      }
+      resultArea.innerHTML = `<div class="result-box"><p class="section-kicker">Votre résultat</p><p class="result-score">${score} / ${questions.length}</p><p>${message}</p><button class="primary-button" id="restart-quiz" type="button">Recommencer le quiz</button></div>`;
+      document.getElementById("restart-quiz").addEventListener("click", restartQuiz);
+      resultArea.querySelector("button").focus();
+    }
+
+    function restartQuiz() {
+      questionIndex = 0;
+      score = 0;
+      resultArea.hidden = true;
+      questionArea.hidden = false;
+      renderQuestion();
+      questionText.focus?.();
+    }
+
+    nextButton.addEventListener("click", () => {
+      if (!answered) return;
+      if (questionIndex < questions.length - 1) {
+        questionIndex += 1;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    });
+    renderQuestion();
+
+    // Accordéon FAQ : chaque réponse s'ouvre et se ferme indépendamment.
+    document.querySelectorAll(".faq-question").forEach((button) => {
+      button.addEventListener("click", () => {
+        const answer = document.getElementById(button.getAttribute("aria-controls"));
+        const isExpanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!isExpanded));
+        answer.hidden = isExpanded;
+        button.querySelector(".faq-symbol").textContent = isExpanded ? "+" : "−";
+      });
+    });
+  </script>
+</body>
+</html>
